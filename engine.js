@@ -6,7 +6,6 @@
     const gradeBonuses = [0, 0.1, 0.3, 0.5, 1, 1.5, 2, 2.5, 3, 4];
     const gradeNames = ["可", "优", "特", "神", "传", "+1传", "+2传", "+3传", "+4传", "金框传"];
     const thresholds = [1, 2, 3, 4, 5, 6, 11, 16, 21, 26];
-    const roundHalfUp = (value) => Math.sign(value) * Math.round(Math.abs(value));
     const indexBy = (rows, key) => new Map(rows.map((row) => [row[key], row]));
     const vector = () => new Array(tech.length).fill(0);
     const containsAny = (list, values) => list?.some((tag) => values.includes(tag)) ?? false;
@@ -239,12 +238,7 @@
                 sum + (effect.type === "MutiEquipmentSkill" && applicable(effect, position, target, team) ? effect.value / 100 : 0), 0));
             team.forEach((chef, target) => {
                 const values = [...chef.base];
-                const percentBase = [...chef.base];
                 const percent = vector();
-                for (const effect of passiveSkills) {
-                    const index = tech.indexOf(effect.type);
-                    if (!effect.tag || chef.tags.includes(effect.tag)) percentBase[index] += effect.value;
-                }
                 for (const { effect, position } of allEffects) {
                     const index = tech.indexOf(effect.type);
                     if (index < 0 || !applicable(effect, position, target, team)) continue;
@@ -253,12 +247,11 @@
                         percent[index] += value;
                     } else {
                         values[index] += value;
-                        if (effect.source !== "equipment" && effect.source !== "jade") percentBase[index] += value;
                     }
                 }
                 values.forEach((value, index) => {
-                    const addition = epsilon(percentBase[index] * percent[index] / 100);
-                    total[index] += value + roundHalfUp(addition);
+                    // 百味楼先算每位厨师的技法并向上取整。全队基修已单独计入 total。
+                    total[index] += Math.ceil(epsilon(value * (100 + percent[index]) / 100));
                 });
             });
 

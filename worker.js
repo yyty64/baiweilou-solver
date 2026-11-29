@@ -1,6 +1,6 @@
 "use strict";
 
-importScripts("./engine.js?v=4");
+importScripts("./engine.js?v=5");
 
 self.onmessage = ({ data }) => {
     try {
